@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useMemo,useState} from "react";
 import {createBrowserSupabaseClient} from "@/lib/supabase/browser";
-import {memorialPortraitSrc} from "@/lib/memorial-portrait-url";
+import {usePrivatePortrait} from "@/lib/use-private-portrait";
 import {validatePortraitFile} from "@/lib/portrait-validation";
 import "./memorial-portrait-uploader.css";
 
@@ -11,6 +11,7 @@ export function MemorialPortraitUploader({memorialId,personName,initialUrl,onSav
 }){
  const db=useMemo(()=>createBrowserSupabaseClient(),[]);
  const [picture,setPicture]=useState(initialUrl??"");
+ const {src:pictureSrc,loading:pictureLoading,failed:pictureFailed}=usePrivatePortrait(picture);
  const [file,setFile]=useState<File|null>(null);
  const [preview,setPreview]=useState("");
  const [busy,setBusy]=useState(false);
@@ -74,7 +75,7 @@ export function MemorialPortraitUploader({memorialId,personName,initialUrl,onSav
   <h3>Fotografia della persona ricordata</h3>
   <p>Il ritratto è associato esclusivamente al memoriale di <strong>{personName}</strong>.</p>
   <div className="mpu-main">
-   <div className="mpu-preview">{(preview||picture)?<img src={preview||memorialPortraitSrc(picture)} alt={"Ritratto di "+personName}/>:<span>Nessun ritratto caricato</span>}</div>
+   <div className="mpu-preview">{preview?<img src={preview} alt={"Anteprima del ritratto di "+personName}/>:pictureSrc?<img src={pictureSrc} alt={"Ritratto di "+personName}/>:<span>{pictureLoading?"Caricamento ritratto…":pictureFailed?"Ritratto non accessibile":"Nessun ritratto caricato"}</span>}</div>
    <div className="mpu-controls">
     <label>Carica la fotografia del defunto<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy||disabled} onChange={e=>choose(e.target.files?.[0]??null)}/></label>
     <p>JPG, PNG o WebP · massimo 5 MB. La fotografia viene salvata, non resta soltanto in anteprima.</p>

@@ -2,7 +2,7 @@
 import { useEffect,useMemo,useRef,useState,type ChangeEvent } from "react";
 import Link from "next/link";
 import {MemorialPortraitUploader} from "./memorial-portrait-uploader";
-import {memorialPortraitSrc} from "@/lib/memorial-portrait-url";
+import {usePrivatePortrait} from "@/lib/use-private-portrait";
 import { createBrowserSupabaseClient } from "@/lib/supabase/browser";
 import type { MemorialBackgroundPreset } from "@/lib/memorial-backgrounds";
 import "./family-background-editor.css";
@@ -22,6 +22,7 @@ export function FamilyBackgroundEditor({memorials,presets}:{memorials:FamilyHero
  const [saving,setSaving]=useState(false);
  const uploadRef=useRef<string|null>(null);
  const current=records.find(x=>x.id===currentId);
+ const {src:portraitSrc}=usePrivatePortrait(current?.portraitUrl);
  const client=useMemo(()=>createBrowserSupabaseClient(),[]);
  useEffect(()=>()=>{if(uploadRef.current)URL.revokeObjectURL(uploadRef.current);},[]);
  const fallback=presets[0]?.image_url??"";
@@ -83,7 +84,7 @@ export function FamilyBackgroundEditor({memorials,presets}:{memorials:FamilyHero
     {current?.status!=="PUBLISHED_ACTIVE"&&<p className="fb-note">La pubblicazione dello sfondo sarà possibile dopo la pubblicazione del memoriale.</p>}
    </section>
    <div className="fb-preview-wrap"><div className="fb-preview-label">ANTEPRIMA PRIVATA · SOLO FAMIGLIA</div><div className="fb-preview" style={{backgroundImage:"linear-gradient(90deg,transparent,#061e32bd),url("+background+")"}}>
-     {current?.portraitUrl?<div className="fb-preview-portrait" style={{backgroundImage:"url("+memorialPortraitSrc(current.portraitUrl)+")"}} aria-label="Ritratto commemorativo"/>:<div className="fb-preview-placeholder">Foto della persona da caricare</div>}
+     {portraitSrc?<div className="fb-preview-portrait" style={{backgroundImage:"url("+portraitSrc+")"}} aria-label="Ritratto commemorativo"/>:<div className="fb-preview-placeholder">Foto della persona da caricare</div>}
      <div className="fb-preview-name"><span>IN RICORDO DI</span><strong>{current?.name}</strong></div>
     </div>
     <div className="fb-preview-help">Il ritratto è sempre in primo piano. L&apos;immagine di sfondo può essere modificata dalla famiglia, non dai visitatori.</div></div>
