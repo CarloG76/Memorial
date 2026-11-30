@@ -36,6 +36,17 @@ begin
    and action='FAMILY_PORTRAIT_UPDATED')<>1
  then raise exception 'Delegated edit missing audit';end if;
 end $$;
+-- An active delegation permits a Storage upload only under its own memorial.
+reset role;
+grant usage on schema storage to authenticated;
+grant insert on storage.objects to authenticated;
+set role authenticated;
+select set_config('request.jwt.claims','{"sub":"11111111-1111-4111-8111-111111111111"}',false);
+insert into storage.objects(bucket_id,name)
+values ('memorial-portraits',
+ 'cccccccc-cccc-4ccc-8ccc-cccccccccccc/44444444-4444-4444-8444-444444444444.jpg');
+reset role;
+
 -- Close the context, then both upload authorization and delegated updates deny.
 update public.agency_family_operator_contexts set closed_at=now()
  where id='eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
