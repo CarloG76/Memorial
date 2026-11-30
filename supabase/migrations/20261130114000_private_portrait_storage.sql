@@ -44,6 +44,21 @@ using(
   else false end
 );
 
+-- Policy evaluation runs as authenticated/anon, which cannot SELECT the
+-- private profile table. Keep the cleanup check in a narrowly scoped definer.
+create or replace function public.can_delete_orphan_portrait(target_memorial uuid, object_key text)
+returns boolean language sql stable security definer set search_path=''
+as $
+ select public.can_upload_memorial_portrait(target_memorial)
+ and not exists(
+  select 1 from public.memorial_public_demo_profiles p
+  where p.memorial_id=target_memorial
+   and p.portrait_url='/storage/v1/object/public/memorial-portraits/'||object_key
+ );
+$;
+revoke all on function public.can_delete_orphan_portrait(uuid,text) from public,anon,authenticated;
+grant execute on function public.can_delete_orphan_portrait(uuid,text) to authenticated;
+
 -- Clean up only unlinked files owned by an authorized editor.
 -- The latest attached portrait must not be deleted directly via Storage.
 drop policy if exists memorial_portrait_orphan_cleanup on storage.objects;
@@ -52,10 +67,6 @@ for delete to authenticated
 using (
  bucket_id='memorial-portraits'
  and case when name ~ '^[0-9a-f-]{36}/[0-9a-f-]{36}[.](jpg|png|webp)$'
-  then public.can_upload_memorial_portrait(split_part(name,'/',1)::uuid)
-    and not exists(
-     select 1 from public.memorial_public_demo_profiles p
-     where p.memorial_id=split_part(name,'/',1)::uuid
-       and p.portrait_url='/storage/v1/object/public/memorial-portraits/'||name)
+  then public.can_delete_orphan_portrait(split_part(name,'/',1)::uuid,name)
   else false end
 );
