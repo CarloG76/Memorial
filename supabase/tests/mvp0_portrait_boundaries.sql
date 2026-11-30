@@ -132,3 +132,51 @@ begin
  'public.platform_context_set_memorial_portrait(uuid,text,uuid)','EXECUTE')
  then raise exception 'Anonymous SuperAdmin context RPC';end if;
 end $$;
+
+-- Verify the actual Storage INSERT policy, not only its authorization helper.
+-- Privileges here reproduce Supabase's authenticated Storage Data API role.
+reset role;
+grant usage on schema storage to authenticated;
+grant insert on storage.objects to authenticated;
+
+-- An agency operator with a closed context cannot place a new object.
+set role authenticated;
+select set_config('request.jwt.claims','{"sub":"11111111-1111-4111-8111-111111111111"}',false);
+do $$
+declare denied boolean:=false;
+begin
+ begin
+  insert into storage.objects(bucket_id,name)
+  values ('memorial-portraits',
+   'cccccccc-cccc-4ccc-8ccc-cccccccccccc/11111111-1111-4111-8111-111111111112.png');
+ exception when insufficient_privilege or check_violation then denied:=true;end;
+ if not denied then raise exception 'Storage INSERT bypassed closed delegation';end if;
+end $$;
+
+-- A family OWNER may upload to their own memorial but never another tenant.
+select set_config('request.jwt.claims','{"sub":"22222222-2222-4222-8222-222222222222"}',false);
+insert into storage.objects(bucket_id,name)
+values ('memorial-portraits',
+ 'cccccccc-cccc-4ccc-8ccc-cccccccccccc/22222222-2222-4222-8222-222222222223.webp');
+do $$
+declare denied boolean:=false;
+begin
+ begin
+  insert into storage.objects(bucket_id,name)
+  values ('memorial-portraits',
+   'dddddddd-dddd-4ddd-8ddd-dddddddddddd/22222222-2222-4222-8222-222222222224.jpg');
+ exception when insufficient_privilege or check_violation then denied:=true;end;
+ if not denied then raise exception 'Cross-tenant Storage INSERT allowed';end if;
+end $$;
+
+-- Forged paths and unsupported formats are denied before UUID casting.
+do $$
+declare denied boolean:=false;
+begin
+ begin
+  insert into storage.objects(bucket_id,name)
+  values ('memorial-portraits','not-a-uuid/something.svg');
+ exception when insufficient_privilege or check_violation then denied:=true;end;
+ if not denied then raise exception 'Malformed Storage object path accepted';end if;
+end $$;
+reset role;
