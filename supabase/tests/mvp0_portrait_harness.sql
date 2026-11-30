@@ -1,6 +1,8 @@
 -- Ephemeral PostgreSQL 17 ONLY: minimum Supabase shape to exercise the MVP0
 -- portrait authorization migration. Run after M1_auth_harness.sql.
 create schema storage;
+create table storage.buckets(id text primary key,public boolean not null default true);
+insert into storage.buckets(id,public) values('memorial-portraits',true);
 create table storage.objects (
  id uuid primary key default gen_random_uuid(),
  bucket_id text not null,
@@ -11,7 +13,10 @@ alter table storage.objects enable row level security;
 create table public.agencies(id uuid primary key);
 create table public.memorials(
  id uuid primary key,
- agency_id uuid not null references public.agencies(id)
+ agency_id uuid not null references public.agencies(id),
+ status text not null default 'FAMILY_PREPARING',
+ first_published_at timestamptz,
+ covered_until timestamptz
 );
 create table public.family_members(
  memorial_id uuid references public.memorials(id),
