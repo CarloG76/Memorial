@@ -4,7 +4,7 @@ import {useMemo,useState,type FormEvent} from "react";
 import {createBrowserSupabaseClient} from "@/lib/supabase/browser";
 import Link from "next/link";
 import {MemorialPortraitUploader} from "./memorial-portrait-uploader";
-import {memorialPortraitSrc} from "@/lib/memorial-portrait-url";
+import {usePrivatePortrait} from "@/lib/use-private-portrait";
 import {SuperadminMemorialMedia} from "./superadmin-memorial-media";
 import {MilestonesEditor,normalizeMilestones,validMilestoneDate,type MemorialMilestone} from "./memorial-milestones-editor";
 import "./superadmin-memorial-editor.css";
@@ -23,6 +23,7 @@ export function SuperadminMemorialEditor({initial}:{initial:MemorialPresentation
  const [biography,setBiography]=useState(initial.biography??"");
  const [milestones,setMilestones]=useState<MemorialMilestone[]>(normalizeMilestones(initial.highlights));
  const [portraitUrl,setPortraitUrl]=useState(initial.portrait_url??"");
+ const {src:portraitSrc}=usePrivatePortrait(portraitUrl);
  const [focus,setFocus]=useState(initial.portrait_focus_x??42);
  const [saving,setSaving]=useState(false);
  const [message,setMessage]=useState("");
@@ -55,7 +56,7 @@ export function SuperadminMemorialEditor({initial}:{initial:MemorialPresentation
    </form>
    <section className="me-card"><h2>Anteprima ritratto</h2>
     <MemorialPortraitUploader memorialId={data.memorial_id} personName={name} initialUrl={portraitUrl} onSaved={setPortraitUrl}/>
-    {portraitUrl?<div className="me-portrait" role="img" aria-label="Anteprima del ritratto" style={{backgroundImage:"url("+memorialPortraitSrc(portraitUrl)+")",backgroundPosition:focus+"% 50%"}}/>:<p>Nessuna foto selezionata.</p>}
+    {portraitSrc?<div className="me-portrait" role="img" aria-label="Anteprima del ritratto" style={{backgroundImage:"url("+portraitSrc+")",backgroundPosition:focus+"% 50%"}}/>:<p>Nessuna foto selezionata.</p>}
     <p>Paesaggio pubblicato: <strong>{data.background}</strong>. La famiglia gestisce le modifiche ordinarie; il SuperAdmin può intervenire con tracciamento.</p>
     <Link href={"/memoriale/anteprima/"+data.memorial_id} target="_blank" rel="noopener noreferrer">Anteprima di {data.name} ↗</Link>
    </section>
