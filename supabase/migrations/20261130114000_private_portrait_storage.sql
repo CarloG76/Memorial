@@ -48,14 +48,14 @@ using(
 -- private profile table. Keep the cleanup check in a narrowly scoped definer.
 create or replace function public.can_delete_orphan_portrait(target_memorial uuid, object_key text)
 returns boolean language sql stable security definer set search_path=''
-as $
+as $portrait_cleanup$
  select public.can_upload_memorial_portrait(target_memorial)
  and not exists(
   select 1 from public.memorial_public_demo_profiles p
   where p.memorial_id=target_memorial
    and p.portrait_url='/storage/v1/object/public/memorial-portraits/'||object_key
  );
-$;
+$portrait_cleanup$;
 revoke all on function public.can_delete_orphan_portrait(uuid,text) from public,anon,authenticated;
 grant execute on function public.can_delete_orphan_portrait(uuid,text) to authenticated;
 
