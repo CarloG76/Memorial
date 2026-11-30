@@ -25,13 +25,13 @@ set role authenticated;
 select set_config('request.jwt.claims','{"sub":"22222222-2222-4222-8222-222222222222"}',false);
 do $$
 begin
- if (select count(*) from storage.objects where bucket_id='memorial-portraits')<>2
+ if (select count(*) from storage.objects where bucket_id='memorial-portraits')<>3
  then raise exception 'Family owner cannot read draft portrait objects';end if;
 end $$;
 select set_config('request.jwt.claims','{"sub":"11111111-1111-4111-8111-111111111111"}',false);
 do $$
 begin
- if (select count(*) from storage.objects where bucket_id='memorial-portraits')<>2
+ if (select count(*) from storage.objects where bucket_id='memorial-portraits')<>3
  then raise exception 'Agency cannot read own draft portrait objects';end if;
 end $$;
 reset role;
