@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import {memorialPortraitSrc} from "@/lib/memorial-portrait-url";
+import {usePrivatePortrait} from "@/lib/use-private-portrait";
 import {GalleryBackgroundImage} from "./private-gallery-image";
 import "./public-memorial-demo.css";
 import "./public-memorial-fidelity.css";
@@ -62,7 +62,7 @@ export function PublicMemorialDemo({data}:{data:DemoMemorial}){
   setPhoto(file);
  }
  const sceneImage=data.background_url??"";
- const portrait=memorialPortraitSrc(data.portrait_url);
+ const {src:portrait}=usePrivatePortrait(data.portrait_url);
  const open=(next:Dialog)=>{setDialog(next);setNotice("");setBody("");setDisplayName("");setEmail("");setConsents({});setPhoto(null);setPhotoError("");setRightsConfirmed(false);};
  async function demoSubmit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();
