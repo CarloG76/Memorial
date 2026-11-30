@@ -136,3 +136,7 @@ jobs:
         run: psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261127155000_mvp0_superadmin_portrait_context.sql
       - name: Assert tenant boundaries, revocation and delegated audit
         run: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/mvp0_portrait_boundaries.sql
+      - name: Apply proposed private portrait storage policy
+        run: psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130114000_private_portrait_storage.sql
+      - name: Verify published-only portrait access and cleanup
+        run: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/mvp0_private_portrait_lifecycle.sql
