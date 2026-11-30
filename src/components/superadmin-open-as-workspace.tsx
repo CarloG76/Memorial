@@ -111,7 +111,7 @@ export function SuperadminOpenAsWorkspace({initial,section}:{initial:OperatorSna
   e.preventDefault();
   if(milestones.some(x=>!validMilestoneDate(x.date)||!x.detail.trim())){setNotice("Verifica date e didascalie delle tappe.");return;}
   await write(async()=>db.rpc("platform_context_update_family",{
-   context_key:snapshot.context_id,changes:{name:personName,dedication,biography:bio,highlights:milestones,portrait_url:portraitUrl,portrait_focus_x:portraitFocus},reason:null
+   context_key:snapshot.context_id,changes:{name:personName,dedication,biography:bio,highlights:milestones,portrait_focus_x:portraitFocus},reason:null
   }),"Presentazione memoriale aggiornata e tracciata.");
  }
  async function saveBackground(){
@@ -180,7 +180,6 @@ export function SuperadminOpenAsWorkspace({initial,section}:{initial:OperatorSna
       <label>Dedica<textarea value={dedication} onChange={e=>setDedication(e.target.value)} rows={2} maxLength={500}/></label>
       <label>Biografia — introduzione breve<textarea value={bio} onChange={e=>setBio(e.target.value)} rows={4} maxLength={8000}/></label>
       <fieldset className="oa-timeline-fieldset"><legend>Storia · tappe della vita</legend><MilestonesEditor items={milestones} onChange={setMilestones} disabled={busy}/></fieldset>
-      <label>Percorso ritratto<input value={portraitUrl} onChange={e=>setPortraitUrl(e.target.value)} placeholder="/images/ritratto.webp"/></label>
       <label>Fuoco ritratto: {portraitFocus}%<input type="range" min={0} max={100} value={portraitFocus} onChange={e=>setPortraitFocus(Number(e.target.value))}/></label>
       <button type="submit" disabled={!canSave}>Salva presentazione</button></form></Panel>}
    {(tab==="panoramica"||tab==="pensieri-e-commenti")&&<Panel title="Pensieri e commenti">
