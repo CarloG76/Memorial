@@ -61,6 +61,7 @@ async function proposal(req:Request){
  if(len>6*1024*1024)return respond(req,{error:"Richiesta troppo grande (massimo 5 MB per foto)."},413);
  const form=await req.formData();
  const memorialId=String(form.get("memorial_id")??"");
+ const shareToken=String(form.get("share_token")??"").trim();
  const author=String(form.get("author")??"").trim();
  const body=String(form.get("body")??"").trim();
  const honeypot=String(form.get("website")??"").trim();
@@ -72,6 +73,19 @@ async function proposal(req:Request){
  if(file!==null&&!(file instanceof File))return respond(req,{error:"Fotografia non valida."},400);
  const img=file instanceof File&&file.size>0?await photoValid(file):null;
  if(file instanceof File&&file.size>0&&!img)return respond(req,{error:"Fotografia non valida. Sono consentiti JPG, PNG e WebP fino a 5 MB."},400);
+ // A private link is a capability: never accept only a memorial UUID for
+ // UNLISTED proposals. Public and private memorials share the same moderation.
+ const {data:memorial,error:memorialError}=await api.from("memorials")
+  .select("id,is_demo,tier,status,visibility,public_token,covered_until,first_published_at")
+  .eq("id",memorialId).maybeSingle();
+ if(memorialError)return safeError(req);
+ if(!memorial||memorial.tier!=="PREMIUM"||memorial.status!=="PUBLISHED_ACTIVE"
+  ||!memorial.first_published_at||!memorial.covered_until
+  ||new Date(memorial.covered_until).getTime()<=Date.now()
+  ||!["PUBLIC","UNLISTED"].includes(memorial.visibility)
+  ||(memorial.visibility==="UNLISTED"&&(
+   !/^[0-9a-f]{48}$/.test(shareToken)||shareToken!==memorial.public_token
+  )))return respond(req,{error:"Memoriale non disponibile per nuove proposte."},404);
  const ip=req.headers.get("cf-connecting-ip")||req.headers.get("x-real-ip")||req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()||"unknown";
  const fingerprint=new TextEncoder().encode(ip+"|"+SERVICE_KEY);
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",fingerprint))).map(b=>b.toString(16).padStart(2,"0")).join("");
@@ -85,7 +99,7 @@ async function proposal(req:Request){
   if(uploadError)return safeError(req);
  }
  const {error:insertError}=await api.from("memorial_memories").insert({
-  id,memorial_id:memorialId,is_demo:true,
+  id,memorial_id:memorialId,is_demo:memorial.is_demo,
   title:"Ricordo di "+author,body,guest_author:author,visitor_submitted:true,
   moderation_status:"PENDING",photo_private_path:path,photo_public_path:null
  });
