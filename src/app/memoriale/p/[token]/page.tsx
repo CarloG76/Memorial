@@ -37,5 +37,5 @@ export default async function PublishedMemorial({params}:PageProps){
  const {token}=await params;
  const memorial=await loadMemorial(token);
  if(!memorial)notFound();
- return <PublicMemorialDemo data={memorial}/>;
+ return <PublicMemorialDemo data={memorial} shareToken={token}/>;
 }
