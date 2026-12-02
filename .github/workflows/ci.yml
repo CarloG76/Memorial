@@ -140,3 +140,7 @@ jobs:
         run: psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261130114000_private_portrait_storage.sql
       - name: Verify published-only portrait access and cleanup
         run: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/mvp0_private_portrait_lifecycle.sql
+      - name: Install family visibility management RPC
+        run: psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261202143500_family_visibility_settings.sql
+      - name: Assert family visibility authorization and audit
+        run: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/family_visibility_boundaries.sql
