@@ -3,6 +3,12 @@
 **Fonti decisioni:** chat MEMORIAL del 15/10, 19/10, 30/10, 24–27/11 e 02/12; master `01_DECISIONI.md` e `02_APERTI.md`; `docs/audits/2026-11-24-functional-inventory.md`; `docs/testing/2026-11-24-functional-testbook.md`; roadmap 27/11. 
 **Regola:** le decisioni successive approvate prevalgono sugli importi storici del master; il repository e il database live determinano se qualcosa è implementato. Non far passare un test CI per un E2E autenticato reale.
 
+## Esecuzione roadmap — 2 dicembre 2026
+- **FAM-02: implementato (PR #13).** Dopo la prima pubblicazione il responsabile Famiglia e gli operatori con contesto familiare autorizzato possono modificare `PUBLIC`/`UNLISTED` con RPC dedicate, audit, senza modificare token/QR. SEO dinamico: `PUBLIC` indicizzabile, `UNLISTED` noindex. Test PostgreSQL su owner, tenant, delega revocata, audit e idempotenza: PASS; UAT autenticata ancora da effettuare. La directory ricercabile dei soli PUBLIC resta nel backlog VIS-05.
+- **FAM-01: bug Premium corretto (PR #14).** Proposte visitatore consentite ai Premium reali e DEMO `PUBLIC` o `UNLISTED` purché pubblicati e coperti. Edge v4 richiede token per `UNLISTED` e persiste `is_demo` reale. La RPC di rate limit resta riservata al service_role, con test SQL PASS per Standard, scaduto, non pubblicato. **Altre capability Premium** (video/commenti e email anniversario personalizzate) sono ancora da implementare nei rispettivi incrementi e richiedono la decisione sui limiti media.
+- Restano **FAM-03** PIN con gate lato server e protezione degli oggetti media, **FAM-04** consensi, **FAM-05/06** riconciliazione media e UAT. Nessun test Testiny marcato PASS senza esecuzione.
+- Stripe PR #10 resta isolata.
+
 ## Legenda verificabilità
 - **IMPLEMENTATO:** codice UI + RPC/db o endpoint effettivamente individuati; non implica UAT superata.
 - **PARZIALE:** è realizzato un sottoflusso, non tutto il requisito concordato.
