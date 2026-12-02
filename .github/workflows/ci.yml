@@ -144,6 +144,8 @@ jobs:
         run: psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261202143500_family_visibility_settings.sql
       - name: Assert family visibility authorization and audit
         run: psql -X -v ON_ERROR_STOP=1 -f supabase/tests/family_visibility_boundaries.sql
+      - name: Prepare temporary service-only role
+        run: psql -X -v ON_ERROR_STOP=1 -c 'create role service_role nologin'
       - name: Apply proposed real Premium visitor proposal eligibility
         run: psql -X -v ON_ERROR_STOP=1 -f supabase/migrations/20261202152000_premium_visitor_proposals.sql
       - name: Verify actual Premium tier and coverage boundaries
