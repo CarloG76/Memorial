@@ -4,7 +4,7 @@ import Link from "next/link";
 import {createBrowserSupabaseClient} from "@/lib/supabase/browser";
 import "./family-memorial-publisher.css";
 
-type Check={ready:boolean;issues:string[];name:string;status:string;already_published:boolean;share_token?:string|null};
+type Check={ready:boolean;issues:string[];name:string;status:string;already_published:boolean;share_token?:string|null;visibility?:"UNLISTED"|"PUBLIC"};
 export function FamilyMemorialPublisher({memorialId,personName,contextKey,delegatedBy}:{memorialId:string;personName:string;contextKey?:string;delegatedBy?:"AGENCY"|"SUPERADMIN"}){
  const db=useMemo(()=>createBrowserSupabaseClient(),[]);
  const [check,setCheck]=useState<Check|null>(null);
@@ -22,7 +22,7 @@ export function FamilyMemorialPublisher({memorialId,personName,contextKey,delega
    contextKey?db.rpc("family_publication_version_context",{target_memorial:memorialId,context_key:contextKey}):db.rpc("family_publication_version",{target_memorial:memorialId})
   ]);
   if(a.error||b.error||!a.data||!b.data){setError(a.error?.message??b.error?.message??"Controllo non disponibile");}
-  else {const next=a.data as Check;setCheck(next);setToken(next.share_token??"");setHash(String((b.data as {hash:string}).hash));}
+  else {const next=a.data as Check;setCheck(next);setToken(next.share_token??"");if(next.visibility==="PUBLIC"||next.visibility==="UNLISTED")setVisibility(next.visibility);setHash(String((b.data as {hash:string}).hash));}
   setLoading(false);
  }
  useEffect(()=>{void Promise.resolve().then(refresh);},[memorialId,db]);
@@ -38,7 +38,18 @@ export function FamilyMemorialPublisher({memorialId,personName,contextKey,delega
   if(r.error){setError("Pubblicazione non riuscita: "+r.error.message);return;}
   const result=r.data as {public_token:string};
   setToken(result.public_token);
-  setCheck(p=>p?{...p,already_published:true,status:"PUBLISHED_ACTIVE"}:p);
+  setCheck(p=>p?{...p,already_published:true,status:"PUBLISHED_ACTIVE",visibility}:p);
+ }
+ async function changeVisibility(){
+  if(!check?.already_published||busy)return;
+  if(!window.confirm("Confermi il cambio di visibilità a "+(visibility==="PUBLIC"?"Pubblico":"Riservato tramite link")+"?"))return;
+  setBusy(true);setError("");
+  const r=await db.rpc("family_set_memorial_visibility",{
+   target_memorial:memorialId,selected_visibility:visibility,context_key:contextKey??null
+  });
+  setBusy(false);
+  if(r.error){setError("Impossibile aggiornare la visibilità: "+r.error.message);return;}
+  setCheck(p=>p?{...p,visibility}:p);
  }
  const link=token?"/memoriale/p/"+token:"";
  return <section className="fmp">
@@ -48,6 +59,16 @@ export function FamilyMemorialPublisher({memorialId,personName,contextKey,delega
   {loading?<p>Verifica dei requisiti…</p>:check?.already_published?
    <div><strong>Memoriale pubblicato</strong><p>Il memoriale è stato autorizzato dalla famiglia.</p>
     {link&&<Link href={link} target="_blank" rel="noopener noreferrer">Apri il memoriale pubblico ↗</Link>}
+    <fieldset disabled={busy}>
+     <legend>Gestione privacy dopo la pubblicazione</legend>
+     <label><input type="radio" name={"published-visibility-"+memorialId} checked={visibility==="UNLISTED"} onChange={()=>setVisibility("UNLISTED")}/>
+      Riservato tramite link (non indicizzato dai motori di ricerca)</label>
+     <label><input type="radio" name={"published-visibility-"+memorialId} checked={visibility==="PUBLIC"} onChange={()=>setVisibility("PUBLIC")}/>
+      Pubblico (indicizzabile dai motori di ricerca)</label>
+     <p>Il collegamento e il QR permanente restano invariati. La rimozione dai motori di ricerca può richiedere tempo.</p>
+     <button type="button" disabled={busy||visibility===check.visibility} onClick={()=>void changeVisibility()}>
+      {busy?"Salvataggio…":"Salva visibilità"}</button>
+    </fieldset>
    </div>:
    <>
     <h3>Verifica prima della pubblicazione</h3>
