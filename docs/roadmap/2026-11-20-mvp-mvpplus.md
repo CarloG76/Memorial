@@ -1,3 +1,5 @@
+> **STATO CORRENTE (02/12/2026):** questa roadmap contiene note storiche, comprese attività MVP0 segnalate come pendenti prima del merge delle PR #11/#12. Per backlog funzionale aggiornato, audit dei requisiti, evidenza live DB e sequenza delle attività usare [Roadmap funzionale riconciliata 02/12](2026-12-02-functional-reconciliation.md). Il listino operativo è quello di novembre; la UAT Testiny ha 84/84 casi NOT RUN.
+
 # MEMORIAL — Roadmap operativa MVP / MVP+ / post-MVP
 
 Aggiornata: 24 novembre 2026 · Owner: Carlo Gonella. Questo documento rappresenta le decisioni successive alle specifiche iniziali. Una funzione è considerata completata solo se verificata nel DB, UI e test browser.
