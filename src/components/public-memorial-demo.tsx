@@ -31,7 +31,7 @@ function Symbol({name,size=23}:{name:SymbolName;size?:number}){
  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 const choices=[{id:"reminders",label:"Desidero ricevere promemoria per le ricorrenze."},{id:"family",label:"Autorizzo i familiari abilitati a contattarmi via email."},{id:"replies",label:"Desidero ricevere eventuali risposte ai miei contributi."}] as const;
-export function PublicMemorialDemo({data}:{data:DemoMemorial}){
+export function PublicMemorialDemo({data,shareToken}:{data:DemoMemorial;shareToken?:string}){
  const [dialog,setDialog]=useState<Dialog>(null);
  const [email,setEmail]=useState("");
  const [consents,setConsents]=useState<Record<string,boolean>>({});
@@ -75,6 +75,7 @@ export function PublicMemorialDemo({data}:{data:DemoMemorial}){
   try{
    const form=new FormData();
    form.set("memorial_id",data.memorial_id);
+   if(shareToken)form.set("share_token",shareToken);
    form.set("author",displayName.trim());
    form.set("body",body.trim());
    form.set("rights_confirmed",rightsConfirmed?"yes":"no");
