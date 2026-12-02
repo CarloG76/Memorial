@@ -1,5 +1,4 @@
 -- Ephemeral Postgres only. Use existing published memorial fixtures.
-create role service_role nologin;
 grant usage on schema auth to service_role;
 create function auth.role() returns text language sql stable set search_path=''
 as $role$ select nullif(current_setting('request.jwt.claims',true),'')::jsonb->>'role' $role$;
