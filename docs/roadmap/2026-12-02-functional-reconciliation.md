@@ -6,7 +6,7 @@
 ## Esecuzione roadmap — 2 dicembre 2026
 - **FAM-02: implementato (PR #13).** Dopo la prima pubblicazione il responsabile Famiglia e gli operatori con contesto familiare autorizzato possono modificare `PUBLIC`/`UNLISTED` con RPC dedicate, audit, senza modificare token/QR. SEO dinamico: `PUBLIC` indicizzabile, `UNLISTED` noindex. Test PostgreSQL su owner, tenant, delega revocata, audit e idempotenza: PASS; UAT autenticata ancora da effettuare. La directory ricercabile dei soli PUBLIC resta nel backlog VIS-05.
 - **FAM-01: bug Premium corretto (PR #14).** Proposte visitatore consentite ai Premium reali e DEMO `PUBLIC` o `UNLISTED` purché pubblicati e coperti. Edge v4 richiede token per `UNLISTED` e persiste `is_demo` reale. La RPC di rate limit resta riservata al service_role, con test SQL PASS per Standard, scaduto, non pubblicato. **Altre capability Premium** (video/commenti e email anniversario personalizzate) sono ancora da implementare nei rispettivi incrementi e richiedono la decisione sui limiti media.
-- Restano **FAM-03** PIN con gate lato server e protezione degli oggetti media, **FAM-04** consensi, **FAM-05/06** riconciliazione media e UAT. Nessun test Testiny marcato PASS senza esecuzione.
+- Restano **FAM-04** consensi, **FAM-05/06** riconciliazione media e UAT. **FAM-03 PIN è sospeso e non approvato**; non introdurre protezioni di accesso non richieste. Nessun test Testiny marcato PASS senza esecuzione.
 - Stripe PR #10 resta isolata.
 
 ## Legenda verificabilità
@@ -39,11 +39,11 @@
 **Ordine interno:**
 - **FAM-01 [gap reale / P0]** Requisiti capability Standard/Premium oltre alla galleria. La RPC galleria impone `PREMIUM`; predisporre matrice canonica per ricordi ricchi, video/commenti ed email Premium, verificando vincoli backend prima dei nuovi controlli UI. Non interpretare `tier` come se fossero già presenti tutti i servizi previsti.
 - **FAM-02 [gap reale / P0]** Impostazioni privacy dopo la pubblicazione: gestire variazione `UNLISTED↔PUBLIC`, audit, directory e indicizzazione. Il radio esiste **solo nella prima pubblicazione**; pagina `/memoriale/p/[token]` è `robots:index:false` per ogni memoriale. Default UNLISTED.
-- **FAM-03 [gap reale / P0]** PIN opzionale per accesso visitatore, con verifica server-side, tentativi/rate limit e compatibilità QR stabile. Nessun campo PIN / RPC rilevato nell'attuale DB.
+- **FAM-03 [NON APPROVATO]** PIN opzionale: presente in documenti storici ma senza una richiesta esplicita verificata dell'utente; ESCLUSO dallo sviluppo e dai criteri di chiusura finché non sia espressamente richiesto.
 - **FAM-04 [gap reale / P1]** Consensi granulari e modificabili, non soltanto checkbox approvazione pubblicazione; revoca, destinatari/contatti, audit e policy. Non confondere consenso di pubblicazione già funzionante con preferenze GDPR complete.
 - **FAM-05 [hardening / P1]** Media: riconciliazione degli orfani Storage dopo errori o delete, verifica dimensioni, link, persistenza dopo refresh. Bucket `memorial-gallery` e `memorial-portraits` privati; `memorial-approved` tuttora pubblico, merita verifica nel flusso visitatore. Eliminazione ritratto orfano attualmente disponibile soltanto best-effort a seguito di fallimento RPC.
 - **FAM-06 [test / P0]** UAT reale per OWNER, EDITOR autorizzato, VIEWER, agenzia delegata, SuperAdmin delegato; upload/edit/refresh, cross-tenant, contesto scaduto, consenso/pubblicazione, galleria Std vs Premium. No dati personali reali; staging/fixture, non pubblicare Gino sulla produzione.
-**DoD:** tutte le modifiche a privacy/tier sono applicate in DB/API (non solo UI); accesso anonimo provato per bozza/pubblicato/scaduto, PIN on/off, permessi negativi e refresh; evidenze in Testiny.
+**DoD:** tutte le modifiche a privacy/tier sono applicate in DB/API (non solo UI); accesso anonimo provato per bozza/pubblicato/scaduto, permessi negativi e refresh; evidenze in Testiny.
 
 ## F2 — Inviti e notifiche (riuso dei flussi presenti)
 - **INV-01 [implementato / test]** Inviti Agenzia Owner/Operator e Famiglia, token hash, scadenza, revoca/accettazione ed email verificata nell'RPC `accept_family_invitation`. Non ricreare tabelle e wizard esistenti.
@@ -58,7 +58,7 @@
 - **VIS-02 [gap reale / P0]** Messaggio privato: form pubblico → coda moderazione Famiglia → scelta destinatari abilitati → invio email dopo approvazione. I bottoni oggi sono dimostrativi, non operativi; mai esporre recapiti.
 - **VIS-03 [gap reale / P0]** Consensi indipendenti, email facoltativa verificata, gestione/revoca recapiti e accesso ai propri contributi tramite identificazione leggera; nessuna registrazione visitatore obbligatoria.
 - **VIS-04 [gap reale / P0]** Abusi: rate limit persistente, antispam, deduplica upload, moderazione contenuti e log essenziali senza PII pubbliche.
-- **VIS-05 [gap/P1]** Directory e ricerca soltanto per PUBLIC, nessuna indicizzazione per UNLISTED, PIN coerente con FAM-03.
+- **VIS-05 [gap/P1]** Directory e ricerca soltanto per PUBLIC, nessuna indicizzazione per UNLISTED.
 **DoD:** contenuti PENDING non raggiungibili anonimamente; email private solo dopo approvazione; percorsi abusivi negati; mobile e accessibility.
 
 ## F4 — Conservazione (non scambiare covered_until per sistema di rinnovi)
@@ -82,9 +82,9 @@
 | Incremento | Tipo | Percorso tecnico | Accettazione |
 |---|---|---|---|
 | S1 · Messa a punto Famiglia | sviluppare | FAM-01/FAM-02, RPC di controllo tier e settings privacy | PATCH/DB deny cross-tenant; cambio visibility coerente, link stabile |
-| S2 · Accesso riservato | sviluppare | FAM-03, PIN con gate server | accesso senza PIN negato; QR stabile; reset/revoca |
-| S3 · Consensi e media | sviluppare+hardening | FAM-04/FAM-05 | privacy/audit e niente file esposti o orfani |
-| S4 · Vertical slice Famiglia | collaudare | FAM-06, Testiny FT-025…043, 059…075, 076…084 | esiti registrati, niente `NOT RUN` sui percorsi core |
+| S2 · Consensi e gestione media | sviluppare | FAM-04/FAM-05 | privacy/audit e niente file esposti o orfani |
+| S3 · Vertical slice Famiglia | collaudare | FAM-06, test UAT sui flussi core | esiti registrati e verificati |
+| S4 · Stabilizzazione Famiglia | correggere+collaudare | Difetti UAT Famiglia e permessi | regressioni risolte |
 | S5 · Inviti notificati | sviluppare+test | INV-02…INV-05 | mail effettiva, retry, token scaduto, accettazione |
 | S6 · Visitatore completo | sviluppare+test | VIS-02…VIS-05 | messaggi moderati, consensi, sicurezza |
 | S7 · Conservazione | sviluppare+test | CON-02…CON-06 | rinnovi/snapshot/QR/backup/anniversari |
